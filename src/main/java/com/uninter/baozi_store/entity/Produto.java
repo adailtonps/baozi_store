@@ -21,9 +21,13 @@ public class Produto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String nomeProduto;
+    private String nome;
 
     private BigDecimal preco;
 
     private boolean estoque;
+
+    private int quantidade;
+
+    private String descricao;
 }

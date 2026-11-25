@@ -24,4 +24,6 @@ public class Pedido {
 
     private BigDecimal preco;
 
+    private String descricao;
+
 }
