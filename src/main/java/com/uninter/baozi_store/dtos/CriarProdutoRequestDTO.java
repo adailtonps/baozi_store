@@ -1,6 +1,5 @@
 package com.uninter.baozi_store.dtos;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,18 +13,14 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CriarProdutoRequestDTO {
-    @NotNull
+    @NotNull(message = "estoque obrigatório!")
     private String nome;
 
-    @NotNull
+    @NotNull(message = "estoque obrigatório!")
     private BigDecimal preco;
 
-    @NotNull
-    private boolean estoque;
+    @NotNull(message = "estoque obrigatório!")
+    private int estoque;
 
-    @NotNull
-    private int quantidade;
-
-    @NotNull
     private String descricao;
 }

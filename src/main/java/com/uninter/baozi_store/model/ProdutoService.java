@@ -2,11 +2,12 @@ package com.uninter.baozi_store.model;
 
 import com.uninter.baozi_store.dtos.CriarProdutoRequestDTO;
 import com.uninter.baozi_store.dtos.CriarProdutoResponseDto;
+import com.uninter.baozi_store.dtos.DeleteMensagemDto;
 import com.uninter.baozi_store.dtos.ProdutoResponseDto;
 import com.uninter.baozi_store.entity.Produto;
 import com.uninter.baozi_store.exceptions.JaExisteProdutoException;
+import com.uninter.baozi_store.exceptions.NaoExistePedidoException;
 import com.uninter.baozi_store.repository.ProdutoRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,8 +29,7 @@ public class ProdutoService {
 
         produto.setNome(criarProdutoDTO.getNome().toUpperCase().trim());
         produto.setPreco(criarProdutoDTO.getPreco());
-        produto.setEstoque(criarProdutoDTO.isEstoque());
-        produto.setQuantidade(criarProdutoDTO.getQuantidade());
+        produto.setEstoque(criarProdutoDTO.getEstoque());
         produto.setDescricao(criarProdutoDTO.getDescricao().toUpperCase());
 
         Produto produtoCadastrado = produtoRepository.save(produto);
@@ -38,8 +38,7 @@ public class ProdutoService {
                 produtoCadastrado.getId(),
                 produtoCadastrado.getNome(),
                 produtoCadastrado.getPreco(),
-                produtoCadastrado.isEstoque(),
-                produtoCadastrado.getQuantidade(),
+                produtoCadastrado.getEstoque(),
                 produtoCadastrado.getDescricao()
         );
     }
@@ -52,10 +51,52 @@ public class ProdutoService {
                         prodCadastrado.getId(),
                         prodCadastrado.getNome(),
                         prodCadastrado.getPreco(),
-                        prodCadastrado.isEstoque(),
-                        prodCadastrado.getQuantidade(),
+                        prodCadastrado.getEstoque(),
                         prodCadastrado.getDescricao()
                 ))
                 .toList();
+    }
+
+    public CriarProdutoResponseDto listarProdutoPorId(Long idProduto){
+        Produto produto = produtoRepository.findById(idProduto)
+                .orElseThrow(() -> new NaoExistePedidoException("Produto não econtrado"));
+
+        return new CriarProdutoResponseDto(
+                produto.getId(),
+                produto.getNome(),
+                produto.getPreco(),
+                produto.getEstoque(),
+                produto.getDescricao()
+        );
+    }
+
+    @Transactional
+    public DeleteMensagemDto deletarProdutoPorId(Long idProduto){
+        Produto produto = produtoRepository.findById(idProduto)
+                .orElseThrow(() -> new NaoExistePedidoException("Produto não encontrado"));
+
+        produtoRepository.delete(produto);
+        return new DeleteMensagemDto("Produto deletado com sucesso");
+    }
+
+    @Transactional
+    public CriarProdutoResponseDto atualizarProdutoPorId(Long idProduto, CriarProdutoRequestDTO criarProdutoDTO){
+        Produto produto = produtoRepository.findById(idProduto)
+                .orElseThrow(() -> new NaoExistePedidoException("Produto não econtrado"));
+
+        produto.setNome(criarProdutoDTO.getNome().toUpperCase().trim());
+        produto.setPreco(criarProdutoDTO.getPreco());
+        produto.setEstoque(criarProdutoDTO.getEstoque());
+        produto.setDescricao(criarProdutoDTO.getDescricao().toUpperCase());
+
+        Produto produtoAtualizado =  produtoRepository.save(produto);
+
+        return new CriarProdutoResponseDto(
+                produtoAtualizado.getId(),
+                produtoAtualizado.getNome(),
+                produtoAtualizado.getPreco(),
+                produtoAtualizado.getEstoque(),
+                produtoAtualizado.getDescricao()
+        );
     }
 }

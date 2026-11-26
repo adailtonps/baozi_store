@@ -25,9 +25,7 @@ public class Produto {
 
     private BigDecimal preco;
 
-    private boolean estoque;
-
-    private int quantidade;
+    private int estoque;
 
     private String descricao;
 }
