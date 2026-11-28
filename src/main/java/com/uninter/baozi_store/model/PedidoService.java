@@ -1,12 +1,11 @@
 package com.uninter.baozi_store.model;
 
 import com.uninter.baozi_store.dtos.*;
+import com.uninter.baozi_store.entity.Cliente;
 import com.uninter.baozi_store.entity.Pedido;
 import com.uninter.baozi_store.entity.Produto;
-import com.uninter.baozi_store.exceptions.EstoqueInvalidoException;
-import com.uninter.baozi_store.exceptions.NaoExistePedidoException;
-import com.uninter.baozi_store.exceptions.NaoExisteProdutoException;
-import com.uninter.baozi_store.exceptions.QuantidadeInvalidaException;
+import com.uninter.baozi_store.exceptions.*;
+import com.uninter.baozi_store.repository.ClienteRepository;
 import com.uninter.baozi_store.repository.PedidoRepository;
 import com.uninter.baozi_store.repository.ProdutoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,35 +24,37 @@ public class PedidoService {
     @Autowired
     private ProdutoRepository produtoRepository;
 
-    @Transactional
-    public CriarPedidoResponseDto criarPedido(Long idProduto, CriarPedidoRequestDto criarPedidoRequestDto) {
-        Produto produtoExist = produtoRepository.findById(idProduto)
-                .orElseThrow(() -> new NaoExisteProdutoException("Esse produto não existe"));
+    @Autowired
+    private ClienteRepository clienteRepository;
 
-        if (criarPedidoRequestDto.getQuantidade() <= 0) {
+    @Transactional
+    public CriarPedidoResponseDto criarPedido(CriarPedidoRequestDto dto) {
+        if (dto.getQuantidade() <= 0) {
             throw new QuantidadeInvalidaException("Quantidade invalida");
         }
+        Cliente cliente = clienteRepository.findById(dto.getClienteId())
+                .orElseThrow(( ) -> new ClienteNaoEncontradoException("Cliente não encontrado"));
 
-        if (produtoExist.getEstoque() < criarPedidoRequestDto.getQuantidade() ) {
+        Produto produtoExist = produtoRepository.findById(dto.getProdutoId())
+                .orElseThrow(() -> new NaoExisteProdutoException("Esse produto não existe"));
+
+        if (produtoExist.getEstoque() < dto.getQuantidade() ) {
             throw new EstoqueInvalidoException("Estoque insuficiente");
         }
 
         Pedido pedido = new Pedido();
 
-        pedido.setNome(produtoExist.getNome());
-        pedido.setQuantidade(criarPedidoRequestDto.getQuantidade());
-        BigDecimal precoTotal = produtoExist.getPreco().multiply(BigDecimal.valueOf(criarPedidoRequestDto.getQuantidade()));
-        pedido.setPreco(precoTotal);
-        pedido.setDescricao(criarPedidoRequestDto.getDescricao().orElse("Sem descricão"));
+        pedido.setCliente(cliente);
+        pedido.setProduto(produtoExist);
+        pedido.setQuantidade(dto.getQuantidade());
 
         Pedido pedidoSalvo = pedidoRepository.save(pedido);
 
         return new CriarPedidoResponseDto(
                 pedidoSalvo.getId(),
-                pedidoSalvo.getNome(),
-                pedidoSalvo.getPreco(),
-                pedidoSalvo.getQuantidade(),
-                pedidoSalvo.getDescricao()
+                pedidoSalvo.getCliente().getId(),
+                pedidoSalvo.getProduto().getId(),
+                pedidoSalvo.getQuantidade()
         );
     }
 
@@ -63,10 +64,9 @@ public class PedidoService {
 
         return new CriarPedidoResponseDto(
                 pedido.getId(),
-                pedido.getNome(),
-                pedido.getPreco(),
-                pedido.getQuantidade(),
-                pedido.getDescricao()
+                pedido.getCliente().getId(),
+                pedido.getProduto().getId(),
+                pedido.getQuantidade()
         );
     }
 
@@ -76,10 +76,9 @@ public class PedidoService {
         return todosOsPedidos.stream()
                 .map(pedidosCadastrados -> new CriarPedidoResponseDto(
                         pedidosCadastrados.getId(),
-                        pedidosCadastrados.getNome(),
-                        pedidosCadastrados.getPreco(),
-                        pedidosCadastrados.getQuantidade(),
-                        pedidosCadastrados.getDescricao()
+                        pedidosCadastrados.getCliente().getId(),
+                        pedidosCadastrados.getProduto().getId(),
+                        pedidosCadastrados.getQuantidade()
                 )
                 ).toList();
     }
@@ -93,31 +92,30 @@ public class PedidoService {
     }
 
     @Transactional
-    public CriarPedidoResponseDto atualizarPedido(Long idPedido, AtualizarPedidoRequestDto atualizarPedidoRequestDto) {
+    public CriarPedidoResponseDto atualizarPedido(Long idPedido, AtualizarPedidoRequestDto dto) {
         Pedido pedidoExist = pedidoRepository.findById(idPedido)
                 .orElseThrow(() -> new NaoExistePedidoException("Esse pedido não existe!"));
 
-        Produto produtoExist = produtoRepository.findById(atualizarPedidoRequestDto.getId())
+        Produto produtoExist = produtoRepository.findById(dto.getProdutoid())
                         .orElseThrow(()-> new NaoExisteProdutoException("Produto não encontrado!"));
 
-        if(produtoExist.getEstoque() < atualizarPedidoRequestDto.getQuantidade() ) {
-            throw new QuantidadeInvalidaException("Estoque invalido");
+        if (dto.getQuantidade() <= 0) {
+            throw new QuantidadeInvalidaException("Quantidade inválida");
         }
 
-        pedidoExist.setNome(produtoExist.getNome());
-        pedidoExist.setQuantidade(atualizarPedidoRequestDto.getQuantidade());
-        BigDecimal precoTotal = produtoExist.getPreco().multiply(BigDecimal.valueOf(atualizarPedidoRequestDto.getQuantidade()));
-        pedidoExist.setPreco(precoTotal);
-        pedidoExist.setDescricao(atualizarPedidoRequestDto.getDescricao().orElse("Sem descricao"));
+        if(produtoExist.getEstoque() < dto.getQuantidade() ) {
+            throw new EstoqueInvalidoException("Estoque invalido");
+        }
 
+        pedidoExist.setQuantidade(dto.getQuantidade());
+        pedidoExist.setProduto(produtoExist);
         Pedido pedidoAtualizado = pedidoRepository.save(pedidoExist);
 
         return new CriarPedidoResponseDto(
                 pedidoAtualizado.getId(),
-                pedidoAtualizado.getNome(),
-                pedidoAtualizado.getPreco(),
-                pedidoAtualizado.getQuantidade(),
-                pedidoAtualizado.getDescricao()
+                pedidoAtualizado.getCliente().getId(),
+                pedidoAtualizado.getProduto().getId(),
+                pedidoAtualizado.getQuantidade()
         );
     }
 

@@ -16,15 +16,14 @@ import java.util.Optional;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CriarPedidoRequestDto {
-    @NotNull
-    private Long id;
+    @NotNull(message = "Cliente obrigatório!")
+    private Long clienteId;
 
-    @NotBlank(message = "Nome obrigatório!")
-    private String nome;
+    @NotNull(message = "Produto obrigatório!")
+    private Long produtoId;
 
     @NotNull(message = "Quantidade obrigatória!")
     @PositiveOrZero(message = "estoque não pode ser negativo!")
     private Integer quantidade;
 
-    private Optional<String> descricao;
 }

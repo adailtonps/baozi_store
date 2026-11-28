@@ -19,9 +19,9 @@ public class PedidoController {
     @Autowired
     private PedidoService pedidoService;
 
-    @PostMapping("/{id}")
-    public ResponseEntity<CriarPedidoResponseDto> criarPedido(@PathVariable Long idProduto, @Valid @RequestBody CriarPedidoRequestDto criarPedidoRequestDto){
-        CriarPedidoResponseDto pedido = pedidoService.criarPedido(idProduto, criarPedidoRequestDto);
+    @PostMapping
+    public ResponseEntity<CriarPedidoResponseDto> criarPedido(@Valid @RequestBody CriarPedidoRequestDto criarPedidoRequestDto){
+        CriarPedidoResponseDto pedido = pedidoService.criarPedido(criarPedidoRequestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(pedido);
     }
 

@@ -17,12 +17,11 @@ import java.util.Optional;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AtualizarPedidoRequestDto {
-    @NotNull(message = "ID obrigatório!")
-    private Long id;
+    @NotNull(message = "ID do produto obrigatório!")
+    private Long produtoid;
 
     @NotNull(message = "Quantidade obrigatória!")
     @Positive(message = "estoque não pode ser negativo!")
     private Integer quantidade;
 
-    private Optional<String> descricao;
 }

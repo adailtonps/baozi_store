@@ -18,7 +18,4 @@ public class CriarClienteRequestDto {
     @NotBlank(message = "Nome obrigatório!")
     private String nome;
 
-    @NotNull(message = "Data de cadastro obrigatória")
-    @JsonFormat(pattern = "dd/MM/yyyy")
-    private LocalDate clienteDesde;
 }

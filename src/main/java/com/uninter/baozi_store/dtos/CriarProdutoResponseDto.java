@@ -6,7 +6,6 @@ public record CriarProdutoResponseDto(
         Long idProduto,
         String nome,
         BigDecimal preco,
-        int estoque,
-        String descricao
+        int estoque
 ) {
 }
