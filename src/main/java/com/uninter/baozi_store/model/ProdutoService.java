@@ -30,7 +30,7 @@ public class ProdutoService {
         produto.setNome(criarProdutoDTO.getNome().toUpperCase().trim());
         produto.setPreco(criarProdutoDTO.getPreco());
         produto.setEstoque(criarProdutoDTO.getEstoque());
-        produto.setDescricao(criarProdutoDTO.getDescricao().toUpperCase());
+        produto.setDescricao(criarProdutoDTO.getDescricao().orElse("Sem descrição").toUpperCase());
 
         Produto produtoCadastrado = produtoRepository.save(produto);
 
@@ -71,12 +71,11 @@ public class ProdutoService {
     }
 
     @Transactional
-    public DeleteMensagemDto deletarProdutoPorId(Long idProduto){
+    public void deletarProdutoPorId(Long idProduto){
         Produto produto = produtoRepository.findById(idProduto)
                 .orElseThrow(() -> new NaoExistePedidoException("Produto não encontrado"));
 
         produtoRepository.delete(produto);
-        return new DeleteMensagemDto("Produto deletado com sucesso");
     }
 
     @Transactional
@@ -87,7 +86,7 @@ public class ProdutoService {
         produto.setNome(criarProdutoDTO.getNome().toUpperCase().trim());
         produto.setPreco(criarProdutoDTO.getPreco());
         produto.setEstoque(criarProdutoDTO.getEstoque());
-        produto.setDescricao(criarProdutoDTO.getDescricao().toUpperCase());
+        produto.setDescricao(criarProdutoDTO.getDescricao().orElse("Sem descrição").toUpperCase());
 
         Produto produtoAtualizado =  produtoRepository.save(produto);
 

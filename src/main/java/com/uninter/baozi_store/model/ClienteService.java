@@ -58,12 +58,11 @@ public class ClienteService {
     }
 
     @Transactional
-    public DeleteMensagemDto deletarClientePorId(Long idCliente){
+    public void deletarClientePorId(Long idCliente){
         Cliente cliente = clienteRepository.findById(idCliente)
                 .orElseThrow(() -> new ClienteNaoEncontradoException("Cliente não encontrado!"));
 
         clienteRepository.delete(cliente);
-        return new DeleteMensagemDto("Cliente deletado com sucesso!");
     }
 
     @Transactional
